@@ -188,27 +188,24 @@ void Uart1_Init(CPU_INT32U baud_rate)
 
     PCONP_bit.PCUART1 = 1;                             /* Enable the power bit for  UART0                           */
     
-    U1IER = 0;
-
-    U1FCR = 0x06; // enable and reset fifo
-      
-    U1MCR    = 0;
-    U1ACR = 0;
-    
-    //U1FCR = 0x01; // enable and reset fifo
-        
     U1LCR     = 0x80;                                   /* Enable acces to Divisor latches                           */
     
     U1DLL     =  divlo;                                         /* Load divisor                                              */
     U1DLM     =  divhi;
-    U1FDR = 0x10;
 
+    U1FDR = 0x10;
+        
     U1LCR = 0;
+      
+    U1MCR    = 0;
+    U1ACR = 0;
+
+    U1FCR_bit.FCRFE = 1; // enable fifo
 
     U1LCR_bit.WLS = 0x03; // 8 bit
     U1LCR_bit.SBS = 0;    // 1 stop bit
     
-    U1IER = 1;
+    U1IER = 0;
       
     PINSEL4_bit.P2_0 = 0x2;
     PINSEL4_bit.P2_1 = 0x2;
@@ -222,12 +219,6 @@ void Uart1_Init(CPU_INT32U baud_rate)
     FIO2MASK_bit.P2_0 = 1;
     FIO2MASK_bit.P2_1 = 1;
 
-    VICINTSELECT       &= ~(1 << VIC_UART1);
-    VICVECTADDR7       =  (CPU_INT32U)Uart1_Isr;
-    VICINTENABLE        =  (1 << VIC_UART1);
-    
-    Uart1_Flush();
-      
     OS_EXIT_CRITICAL();
 }
 
